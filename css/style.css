@@ -467,7 +467,7 @@ dialog::backdrop{background:#33264780;backdrop-filter:blur(4px)}
 :root{
   --doodle:#5d3a2a;--ink:#47301f;--muted:#6f5646;--paper:#fffdf8;--edge:#5d3a2a;
   --coral:#ff8f80;--yellow:#ffd54a;--sky:#7fcdf5;--mint:#8fdc9a;--orange:#ffab4f;--pink:#ffa9a0;
-  --shade:#ecdcc6;--lift:0 6px 0 #ecdcc6;
+  --shade:#ecdcc6;--lift:none;
   --wax:url("../assets/ui/wax.png");
 }
 body{color:var(--ink);background:#fff8ea url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' fill='none' stroke='%238a5a44' stroke-opacity='.11' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M44 34l6 13 14 2-10 10 3 14-13-7-12 7 2-14-11-10 15-2z'/%3E%3Cpath d='M282 180l22 34-5 14-13-6-22-34zM277 194l13-8'/%3E%3Cpath d='M52 262c-12 0-12-16 0-16 2-14 22-14 25-2 14-4 20 16 6 18z'/%3E%3Cpath d='M200 70l30-8 4 34-30 8zM206 78l20-5M208 88l20-5'/%3E%3Cpath d='M176 300c8-8 14 8 22 0s14 8 22 0'/%3E%3Cpath d='M140 176l10-16 11 16z'/%3E%3C/svg%3E") 0 0/360px}
@@ -485,16 +485,16 @@ h1,h2,h3,.brand,.stat strong,.profile h1,.codebox strong{color:var(--ink)}
 .bubble::after{border:0 solid var(--doodle);border-width:2.5px 0 0 2.5px}
 .stat{--stat-edge:#ecdcc6;background:var(--wax),var(--stat-color,#ffd54a);border-radius:25px 19px 28px 18px/18px 27px 19px 25px;box-shadow:var(--lift)}
 .s1{--stat-color:#ffd95c;--stat-edge:#ecdcc6}.s2{--stat-color:#ffa79a;--stat-edge:#ecdcc6}.s3{--stat-color:#a3e0a6;--stat-edge:#ecdcc6}.s4{--stat-color:#96d6f7;--stat-edge:#ecdcc6}
-.cell{border-radius:21px 16px 23px 15px/15px 23px 16px 21px;box-shadow:0 4px 0 var(--shade)}
+.cell{border-radius:21px 16px 23px 15px/15px 23px 16px 21px;box-shadow:none}
 .cell.r-rare{background:#e2f4fe}.cell.r-epic{background:#ffe7e2}.cell.r-legendary{background:#fff1bd}.cell.locked{background:#f3ebdd}
 .chip,.mrow,.riskrow,.card.mission{border-left-width:10px}
-.btn{color:var(--ink);background:var(--wax),#8fdc9a;border:2.5px solid var(--doodle);border-radius:19px 15px 21px 14px/15px 20px 14px 19px;box-shadow:0 4px 0 var(--doodle)}
-.btn:active{box-shadow:0 1px 0 var(--doodle)}
-.btn.ghost{background:#fff;border-color:var(--doodle);box-shadow:0 4px 0 var(--shade)}
-.btn.big{color:var(--ink);background:var(--wax),#ffab4f;border-color:var(--doodle);box-shadow:0 5px 0 var(--doodle)}
-.btn.small{box-shadow:0 3px 0 var(--doodle)}.btn.ghost.small{box-shadow:0 3px 0 var(--shade)}
-.tab,.tabs>.tab:nth-child(n){color:var(--ink);background:#fff;border:2.5px solid var(--doodle);border-radius:18px 14px 20px 13px/14px 19px 13px 18px;box-shadow:0 3px 0 var(--shade)}
-.tab[aria-current=page],.tabs>.tab:nth-child(n)[aria-current=page]{color:var(--ink);background:var(--wax),#ff9d8f;border-color:var(--doodle);box-shadow:0 3px 0 var(--doodle)}
+.btn{color:var(--ink);background:var(--wax),#8fdc9a;border:2.5px solid var(--doodle);border-radius:19px 15px 21px 14px/15px 20px 14px 19px;box-shadow:none}
+.btn:active{transform:scale(.97) rotate(-.6deg)}
+.btn.ghost{background:#fff;border-color:var(--doodle);box-shadow:none}
+.btn.big{color:var(--ink);background:var(--wax),#ffab4f;border-color:var(--doodle);box-shadow:none}
+.btn.small{box-shadow:none}.btn.ghost.small{box-shadow:none}
+.tab,.tabs>.tab:nth-child(n){color:var(--ink);background:#fff;border:2.5px solid var(--doodle);border-radius:18px 14px 20px 13px/14px 19px 13px 18px;box-shadow:none}
+.tab[aria-current=page],.tabs>.tab:nth-child(n)[aria-current=page]{color:var(--ink);background:var(--wax),#ff9d8f;border-color:var(--doodle);box-shadow:none}
 .nav{background:var(--paper);border:3px solid var(--doodle);border-bottom:0;box-shadow:none}
 .navb,.navb:nth-child(n){color:var(--ink);background:none;border:2.5px solid transparent;border-radius:18px 14px 20px 13px/14px 19px 13px 18px}
 .navb[aria-current=page],.navb:nth-child(n)[aria-current=page]{color:var(--ink);background:var(--wax),#ffd54a;border-color:var(--doodle);box-shadow:none}
@@ -522,7 +522,7 @@ dialog{background:var(--paper)}dialog::backdrop{background:#47301f80}
 .mascot{filter:none}
 .teacher .wrap.wide:has(>.stats)::before{content:'วันนี้ครูอยากทำอะไรก่อนดีคะ';color:var(--ink);border:2.5px solid var(--doodle);border-radius:32px 24px 34px 22px/24px 34px 22px 32px;background:url('../assets/ui/mascot/wave.png') right 24px bottom/auto 92% no-repeat,url('../assets/ui/banner.jpg') left 62%/cover}
 .c-yellow,.lv-yellow{border-left-color:#f2b91d!important}.c-pink,.lv-red{border-left-color:#f0604f!important}.c-sky{border-left-color:#3fa9e0!important}.c-mint,.lv-green{border-left-color:#4fb562!important}.c-orange{border-left-color:#f58a1f!important}
-@media(hover:hover){.mission:hover{box-shadow:0 8px 0 var(--shade)}.pick:hover,.cell:not(.locked):hover{border-color:var(--doodle)}}
+@media(hover:hover){.mission:hover{box-shadow:none;background:#fff6dc}.pick:hover,.cell:not(.locked):hover{border-color:var(--doodle)}}
 @media print{body{background:#fff!important}.card,.stat,.cell{border:1px solid #aaa;box-shadow:none;background:#fff}}
 @media(prefers-reduced-motion:reduce){.navb i{animation:none!important}}
 .toolbar+.subtabs,.toolbar{margin-bottom:16px}.card .toolbar{margin-bottom:10px}.dots i{border-color:var(--doodle)}
@@ -544,7 +544,7 @@ dialog{background:var(--paper)}dialog::backdrop{background:#47301f80}
 @media(min-width:701px){.card>.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* เก็บสีม่วงของชุดเก่าที่ตกค้าง */
 .ava{border:2px solid var(--doodle);box-shadow:none}.ava.sm{border-width:1.5px}
-.stage{box-shadow:0 4px 0 var(--shade)}
+.stage{box-shadow:none}
 .count{background:#c4412b}.cell .count{background:#ffdf88}
 input::placeholder,textarea::placeholder{color:#7d6655}
 .errors{color:#b02a1c}#toast.bad{background:#a8301f}
@@ -567,3 +567,28 @@ input::placeholder,textarea::placeholder{color:#7d6655}
 /* ข้อความบนป้ายไม้ที่น้องหมาถือ */
 .signbox{position:relative;container-type:inline-size}.signbox img{display:block;width:100%}
 .signbox b{position:absolute;left:5%;right:9%;top:57%;height:28%;display:flex;align-items:center;justify-content:center;text-align:center;font:700 11.5cqw/1.25 'Mali','Noto Sans Thai Looped',cursive;color:#47301f;transform:rotate(1deg)}
+
+/* ---------- รูปถ่ายนักเรียน และคำขอแก้ไข/ลบข้อมูล ---------- */
+dialog{box-shadow:none}
+.face{display:inline-flex;flex:none;vertical-align:middle}
+.ava.photo{background:#f3ebdd;object-fit:cover}
+.ava.md{width:42px;height:42px;margin-right:9px;border-width:2px}.ava.lg{width:84px;height:84px}.ava.xxl{width:116px;height:116px;border-width:2.5px}
+.nophoto{display:flex;align-items:center;justify-content:center;background:#fff;border-style:dashed;font-size:.82rem;color:var(--muted);text-align:center}
+.facebtn{border:0;background:none;padding:0;cursor:pointer;border-radius:50%;line-height:0}
+.photorow{display:flex;align-items:center;gap:14px}.photorow>div:last-child{flex:1;min-width:0}.photofield .hint{margin:4px 0 0;font-weight:400}
+.bigface{display:block;width:min(300px,100%);aspect-ratio:1;object-fit:cover;margin:0 auto 12px;border:2.5px solid var(--doodle);border-radius:30px 22px 33px 20px/22px 32px 20px 30px}
+.whose.mid{justify-content:center;text-align:left}
+.asked{background:#fff;border:2px dashed #c9ab92;border-radius:16px;padding:10px 12px;margin-bottom:12px}.asked p{margin:0 0 6px}
+.diff{margin:4px 0 0;padding-left:18px}
+.face .ava.xl{width:92px;height:92px}
+.btn.danger{background:var(--wax),#ffa79a}
+.wrap>.btn{margin-bottom:16px}
+#viewer>.btn{display:block;margin:10px auto 0}
+.top .brand{white-space:nowrap}
+.picker{grid-template-columns:repeat(4,minmax(0,1fr))}.pick{min-width:0}
+@media(max-width:560px){
+  /* ตารางรายชื่อบนมือถือ: เห็นรูปกับชื่อพร้อมกัน รหัสดูได้ตอนกดรูปหรือกดแก้ไข */
+  .people th:nth-child(3),.people td:nth-child(3){display:none}
+  .people th,.people td{padding:10px 6px}.people .name{white-space:normal;min-width:150px}
+}
+@media(max-width:380px){.pick .ava{width:46px;height:46px}.pick{min-height:56px}.teacher .top .brand{font-size:1.08rem}.teacher .top>img{width:46px;height:46px}.teacher .top .btn{padding:4px 9px;margin-right:0}}
