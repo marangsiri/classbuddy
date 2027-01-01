@@ -155,8 +155,8 @@
       if (d.words !== undefined) extra.push(tile(d.words, 'เรียนคำศัพท์วันนี้', 's1', to('words')), tile(d.hatched, 'ไข่ฟักสะสม', 's2', to('words')));
       el.replaceChildren(...[h('h2', null, 'สิ่งที่ต้องดูวันนี้'), h('div', { class: 'stats' },
         tile(d.waiting, 'งานรอตรวจ', 's4', to('missions')), tile(d.missing, 'งานค้าง (คน-ชิ้น)', 's2', to('attendance', 'risk')),
-        tile(d.red + '/' + d.yellow, 'กลุ่มเสี่ยง แดง/เหลือง', 's1', to('attendance', 'risk')),
-        tile(d.today.present + d.today.late + '/' + d.today.total, 'เข้าเรียนวันนี้', 's3', to('attendance', 'stats')), extra),
+        tile(d.red, 'กลุ่มเสี่ยงสีแดง (สีเหลืองอีก ' + d.yellow + ')', 's1', to('attendance', 'risk')),
+        tile(d.today.total ? d.today.present + d.today.late + '/' + d.today.total : '–', d.today.total ? 'มาเรียนวันนี้' : 'วันนี้ยังไม่ได้เช็กชื่อ', 's3', to('attendance', 'stats')), extra),
         d.topWrong && d.topWrong.length ? h('p', null, 'คำที่ตอบผิดบ่อย: ' + d.topWrong.map(w => w.word + ' (' + w.count + ')').join(', ')) : null,
         h('button', { class: 'btn ghost small', onclick: () => window.print() }, 'พิมพ์ / บันทึก PDF')].filter(Boolean));
     }).catch(e => el.replaceChildren(h('p', { class: 'errors' }, e.message)));

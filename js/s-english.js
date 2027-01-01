@@ -44,7 +44,7 @@
     return h('section', { class: 'card wordcard' },
       h('p', { class: 'subject' }, [w.pos, w.cefr].filter(Boolean).join(' · ')),
       h('h1', { class: 'word', lang: 'en' }, w.word),
-      h('p', null, [w.ipa, w.reading].filter(Boolean).join('  ')),
+      h('p', { class: 'say' }, w.ipa ? h('span', { lang: 'en' }, w.ipa) : null, w.reading ? h('span', null, 'อ่านว่า ' + w.reading) : null),
       h('p', { class: 'thai' }, w.thai), w.definition ? h('p', { class: 'hint', lang: 'en' }, w.definition) : null,
       w.example ? h('p', { class: 'example', lang: 'en' }, w.example) : null,
       h('button', { class: 'btn ghost', type: 'button', onclick: () => speak(w.word) }, 'ฟังคำ'),

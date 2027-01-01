@@ -16,7 +16,7 @@
 
   function head() {
     const left = data.missions.filter(todo).length;
-    return h('section', { class: 'hello' }, S.mascot(left ? 'inspector' : 'cheer', ''),
+    return h('section', { class: 'nag' }, S.mascot(left ? 'dogs' : 'cheer', ''),
       S.bubble(left ? S.pick(NAG) + ' (ค้าง ' + left + ' งาน)' : data.missions.length ? S.pick(PRAISE) : 'ยังไม่มีภารกิจ รอคุณครูก่อนนะ'));
   }
 
@@ -123,7 +123,7 @@
     if (!data.missions.length) return S.empty('book', 'ยังไม่มีภารกิจ');
     const groups = {};
     data.missions.forEach(m => (groups[m.subject.name] = groups[m.subject.name] || []).push(m));
-    return open() || [head(), ...Object.entries(groups).map(([name, list]) => {
+    return open() || [h('h1', null, 'คะแนนของฉัน'), ...Object.entries(groups).map(([name, list]) => {
       const graded = list.filter(m => m.submission && m.submission.score !== null);
       const sum = f => Math.round(graded.reduce((t, m) => t + f(m), 0) * 100) / 100;
       return h('section', { class: 'card' }, h('h2', null, name),
