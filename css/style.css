@@ -555,3 +555,15 @@ input::placeholder,textarea::placeholder{color:#7d6655}
 /* แบนเนอร์หน้าครูบนคอม: ภาพกว้างที่เห็นโรงเรียนและครูครบตัว */
 @media(min-width:701px){.teacher .wrap.wide:has(>.stats)::before{box-sizing:border-box;min-height:0;aspect-ratio:2172/427;padding:3% 52% 0 34px;background:url('../assets/ui/tbanner.jpg') center/cover}}
 @media(max-width:700px){.teacher .wrap.wide:has(>.stats)::before{padding-right:54%;font-size:1.05rem}}
+/* แดชบอร์ดคะแนนและงานค้างของนักเรียน */
+.whose{display:flex;align-items:center;gap:12px;margin-bottom:14px}.whose h1,.whose p{margin:0}.whose p{color:var(--muted)}
+.stats.mine{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:20px}.mine .stat{padding:12px 8px}.mine .stat strong{font-size:1.75rem}
+.mytable{font-size:.88rem;line-height:1.45}.mytable th{position:static;white-space:nowrap;text-align:left}
+.mytable th,.mytable td{padding:10px 6px;vertical-align:middle}.mytable td,.mytable tfoot th{white-space:normal}.mytable td:first-child{overflow-wrap:anywhere}
+.mytable tr>:last-child{text-align:right;white-space:nowrap}.mytable small{display:block;color:var(--muted);font-size:.78rem}
+.mytable .tag{display:inline-block;border-radius:12px}.mytable .btn{margin:0}.mytable .linkbtn{text-align:left}
+.mytable tfoot th,.mytable tfoot td{background:#fff3c4;border-bottom:0}.mytable thead th:first-child{border-radius:12px 0 0 0}.mytable thead th:last-child{border-radius:0 12px 0 0}
+.mytable .tag{white-space:nowrap}.nag .mascot{width:150px;max-width:42%}
+/* ข้อความบนป้ายไม้ที่น้องหมาถือ */
+.signbox{position:relative;container-type:inline-size}.signbox img{display:block;width:100%}
+.signbox b{position:absolute;left:5%;right:9%;top:57%;height:28%;display:flex;align-items:center;justify-content:center;text-align:center;font:700 11.5cqw/1.25 'Mali','Noto Sans Thai Looped',cursive;color:#47301f;transform:rotate(1deg)}
