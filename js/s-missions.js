@@ -12,11 +12,11 @@
   const file = id => S.call('myFile', { fileId: id });
 
   const NAG = ['งานยังไม่ส่งอีกเหรอ เดี๋ยวงับเลย!', 'โฮ่ง! เล็กมาตามงานแล้วนะ', 'งานไม่เดิน แต่เล็กเดินมาทวงแล้ว', 'ส่งงานเถอะ เล็กจะได้ไปนอน!'];
-  const PRAISE = ['ส่งครบแล้ว เก่งมากเลยเจ้ามนุษย์!', 'ไม่มีงานค้าง แฮปปี้ภูมิใจจัง', 'เคลียร์หมดแล้ว พักได้เลยนะ'];
+  const PRAISE = ['ส่งครบแล้ว ครูภูมิใจมากเลย!', 'ไม่มีงานค้าง น้องหมาตรวจแล้ว ผ่าน!', 'เคลียร์หมดแล้ว พักได้เลยนะ'];
 
   function head() {
     const left = data.missions.filter(todo).length;
-    return h('section', { class: 'hello' }, S.mascot(left ? 'lek-sign' : 'happy-cheer', ''),
+    return h('section', { class: 'hello' }, S.mascot(left ? 'inspector' : 'cheer', ''),
       S.bubble(left ? S.pick(NAG) + ' (ค้าง ' + left + ' งาน)' : data.missions.length ? S.pick(PRAISE) : 'ยังไม่มีภารกิจ รอคุณครูก่อนนะ'));
   }
 
@@ -116,11 +116,11 @@
   S.pages.submit = async () => {
     await load();
     const list = data.missions.filter(todo).sort(byDue);
-    return open() || [h('h1', null, 'งานที่ต้องส่ง'), ...(list.length ? list.map(card) : [S.empty('happy-cheer', 'ไม่มีงานที่ต้องส่งแล้ว เย้!')])];
+    return open() || [h('h1', null, 'งานที่ต้องส่ง'), ...(list.length ? list.map(card) : [S.empty('cheer', 'ไม่มีงานที่ต้องส่งแล้ว เย้!')])];
   };
   S.pages.grades = async () => {
     await load();
-    if (!data.missions.length) return S.empty('happy-book', 'ยังไม่มีภารกิจ');
+    if (!data.missions.length) return S.empty('book', 'ยังไม่มีภารกิจ');
     const groups = {};
     data.missions.forEach(m => (groups[m.subject.name] = groups[m.subject.name] || []).push(m));
     return open() || [head(), ...Object.entries(groups).map(([name, list]) => {

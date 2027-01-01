@@ -30,7 +30,7 @@
         sessionStorage.setItem(KEY, session);
         await refresh();
       });
-    } }, h('img', { class: 'mascot', src: 'assets/happy-book.png', alt: 'แฮปปี้ถือหนังสือ' }), h('h1', null, 'สวัสดีค่ะคุณครู'), code.el, button));
+    } }, h('img', { class: 'mascot', src: 'assets/ui/mascot/book.png', alt: 'คุณครูถือหนังสือ' }), h('h1', null, 'สวัสดีค่ะคุณครู'), code.el, button));
   }
 
   async function refresh() {
@@ -44,7 +44,7 @@
   async function draw() {
     const mine = ++drawTurn;
     const waiting = students.filter(s => s.linkStatus === 'pending' && s.status === 'active').length;
-    tabs.replaceChildren(...TABS.map(([id, label]) => h('button', { class: 'tab', 'aria-current': id === tab ? 'page' : null, onclick: () => { tab = id; draw(); } },
+    tabs.replaceChildren(...TABS.map(([id, label]) => h('button', { class: 'tab tab-' + id, 'aria-current': id === tab ? 'page' : null, onclick: () => { tab = id; draw(); } },
       label, id === 'pending' && waiting ? h('b', { class: 'count' }, waiting) : null)));
     const view = views[tab];
     let nodes = view();
@@ -152,7 +152,7 @@
   /* ---------- รออนุมัติ ---------- */
   function pendingView() {
     const list = students.filter(s => s.linkStatus === 'pending' && s.status === 'active');
-    if (!list.length) return [h('section', { class: 'card center' }, h('img', { class: 'mascot', src: 'assets/lek-sleep.png', alt: 'น้องเล็กนอน' }), h('p', null, 'ไม่มีคนรออนุมัติ เล็กขอนอนต่อนะ'))];
+    if (!list.length) return [h('section', { class: 'card center' }, h('img', { class: 'mascot', src: 'assets/ui/mascot/sleep.png', alt: 'น้องเล็กนอน' }), h('p', null, 'ไม่มีคนรออนุมัติ เล็กขอนอนต่อนะ'))];
     const matched = list.filter(s => s.claim && s.claim.matched && !s.conflict);
     return [h('section', { class: 'card' },
       h('p', { class: 'hint' }, '“ตรงกับรายชื่อ” แปลว่าข้อมูลที่กรอกถูกต้อง แต่เพื่อนที่รู้ข้อมูลกันก็กรอกได้ ให้ดูชื่อบัญชี LINE หรือให้อนุมัติในคาบต่อหน้าเจ้าตัว'),

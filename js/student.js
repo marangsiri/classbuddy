@@ -8,7 +8,7 @@
   const NAV = [['missions', 'ภารกิจ'], ['submit', 'ส่งงาน'], ['grades', 'คะแนน'], ['english', 'Daily English'], ['collection', 'สะสม'], ['home', 'ห้องฉัน']];
 
   const show = (...nodes) => { app.replaceChildren(...nodes.filter(Boolean)); window.scrollTo(0, 0); };
-  const mascot = (name, alt) => h('img', { class: 'mascot', src: 'assets/' + name + '.png', alt });
+  const mascot = (name, alt) => h('img', { class: 'mascot', src: 'assets/ui/mascot/' + name + '.png', alt });
   const bubble = text => h('p', { class: 'bubble' }, text);
   const pick = list => list[Math.floor(Math.random() * list.length)];
   const loading = () => h('p', { class: 'loading' }, 'กำลังโหลด…');
@@ -16,14 +16,14 @@
 
   function problem(message, retry) {
     nav.hidden = true;
-    show(h('section', { class: 'card center' }, mascot('lek-sign', 'น้องเล็กถือป้าย'), h('h1', null, 'โฮ่ง! ติดขัดนิดหน่อย'), h('p', null, message),
+    show(h('section', { class: 'card center' }, mascot('sign', 'น้องหมาถือป้าย'), h('h1', null, 'โฮ่ง! ติดขัดนิดหน่อย'), h('p', null, message),
       retry && h('button', { class: 'btn', onclick: retry }, 'ลองใหม่')));
   }
 
   function login() {
     nav.hidden = true;
-    show(h('section', { class: 'card center' }, mascot('duo-wave', 'แฮปปี้และเล็กโบกมือ'),
-      h('h1', null, 'ยินดีต้อนรับสู่ห้องเรียน'), bubble('แฮปปี้รออยู่เลย เข้ามาด้วย LINE ของตัวเองนะ'),
+    show(h('section', { class: 'card center' }, mascot('wave', 'คุณครูและน้องหมาโบกมือ'),
+      h('h1', null, 'ยินดีต้อนรับสู่ห้องเรียน'), bubble('คุณครูรออยู่เลย เข้ามาด้วย LINE ของตัวเองนะ'),
       h('button', { class: 'btn big', onclick: () => window.liff.login({ redirectUri: location.href }) }, 'เข้าสู่ระบบด้วย LINE'),
       h('p', { class: 'hint' }, 'ระบบเก็บชื่อ ชื่อเล่น รหัสนักเรียน เลขที่ ห้อง และรหัสบัญชี LINE เพื่อใช้ในการเรียนการสอนเท่านั้น')));
   }
@@ -83,13 +83,13 @@
     nav.hidden = false;
     nav.replaceChildren(...NAV.map(([id, label]) => h('button', { class: 'navb nav-' + id, 'aria-current': id === page ? 'page' : null, onclick: () => go(id, '') }, h('i'), label)));
     const fn = S.pages[page];
-    if (!fn) return show(empty('lek-sleep', 'หน้านี้ยังอยู่ระหว่างการพัฒนา'));
+    if (!fn) return show(empty('sleep', 'หน้านี้ยังอยู่ระหว่างการพัฒนา'));
     show(loading());
     try {
       const nodes = await fn();
       if (mine === turn) show(...[].concat(nodes));
     } catch (e) {
-      if (mine === turn && e.code !== 'auth') show(h('section', { class: 'card center' }, mascot('lek-sign', ''), h('p', null, e.message), h('button', { class: 'btn', onclick: () => go(page) }, 'ลองใหม่')));
+      if (mine === turn && e.code !== 'auth') show(h('section', { class: 'card center' }, mascot('sign', ''), h('p', null, e.message), h('button', { class: 'btn', onclick: () => go(page) }, 'ลองใหม่')));
     }
   }
 
@@ -130,7 +130,7 @@
       if (view.state === 'pending') toast('คุณครูยังไม่ได้กดอนุมัติ รออีกนิดนะ');
       render(view);
     }) }, 'ตรวจสถานะอีกครั้ง');
-    show(h('section', { class: 'card center' }, mascot('lek-sleep', 'น้องเล็กนอนรอ'), h('h1', null, 'รอคุณครูอนุมัติ'),
+    show(h('section', { class: 'card center' }, mascot('sleep', 'น้องเล็กนอนรอ'), h('h1', null, 'รอคุณครูอนุมัติ'),
       bubble('ส่งข้อมูลแล้ว เล็กขอนอนรอตรงนี้นะ'),
       h('p', null, me.firstName + ' ' + me.lastName + ' · ' + me.roomName + ' เลขที่ ' + me.number), button,
       h('button', { class: 'btn ghost', onclick: e => busy(e.currentTarget, async () => {
@@ -142,7 +142,7 @@
   S.homeExtras = [];
   S.pages.home = async function () {
     const view = S.view, me = view.me;
-    const cheers = ['วันนี้ก็มาเรียนแล้ว เก่งมากเลยเจ้ามนุษย์!', 'แฮปปี้ดีใจที่ได้เจอกันนะ', 'ค่อย ๆ ไปทีละนิด แฮปปี้เชียร์อยู่'];
+    const cheers = ['วันนี้ก็มาเรียนแล้ว เก่งมากเลย!', 'ครูดีใจที่ได้เจอกันนะ', 'ค่อย ๆ ไปทีละนิด ครูเชียร์อยู่'];
     const edit = () => {
       const nick = field('ชื่อเล่น', { maxlength: 30, value: me.nickname });
       const ava = avatarPicker(config.avatars, me.avatar);
@@ -154,7 +154,7 @@
     };
     const extras = await Promise.all(S.homeExtras.map(fn => fn()));
     return [
-      h('section', { class: 'hello' }, mascot('happy-cheer', 'แฮปปี้ดีใจ'), bubble(pick(cheers))),
+      h('section', { class: 'hello' }, mascot('cheer', 'คุณครูดีใจ'), bubble(pick(cheers))),
       h('section', { class: 'card profile' }, avatar(me.avatar, 'xl'),
         h('div', null, h('h1', null, me.nickname || me.firstName), h('p', null, me.firstName + ' ' + me.lastName))),
       ...extras.flat(),
