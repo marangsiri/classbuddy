@@ -118,18 +118,53 @@
     const list = data.missions.filter(todo).sort(byDue);
     return open() || [h('h1', null, 'งานที่ต้องส่ง'), ...(list.length ? list.map(card) : [S.empty('cheer', 'ไม่มีงานที่ต้องส่งแล้ว เย้!')])];
   };
+  /* ---------- แดชบอร์ดคะแนนและงานค้างของตัวเอง (Backend ส่งมาเฉพาะงานของเจ้าของบัญชี) ---------- */
+  const day = v => Date.parse(v.slice(0, 10)) / 864e5;
+  /* เหลืออีกกี่วัน หรือเลยมากี่วัน */
+  function dueText(m) {
+    if (!m.dueAt) return 'ไม่มีกำหนด';
+    const n = day(m.dueAt) - day(data.now);
+    if (data.now > m.dueAt) return n ? 'เลย ' + -n + ' วัน' : 'เลยเวลาแล้ว';
+    return n ? 'อีก ' + n + ' วัน' : 'ส่งวันนี้';
+  }
+  const scored = m => !!m.submission && m.submission.score !== null;
+  const sum = (list, f) => Math.round(list.reduce((t, m) => t + Number(f(m) || 0), 0) * 100) / 100;
+  const got = list => sum(list, m => m.submission.score) + '/' + sum(list, m => m.maxScore);
+  /* สถานะแบบสั้นสำหรับช่องแคบในตาราง */
+  const mark = m => { const s = st(m); return [tag([s[0], { pending: 'รอตรวจ', passed: 'ผ่าน' }[s[0]] || s[1]]), m.submission && m.submission.late ? h('small', null, 'ส่งช้า') : null]; };
+  const openLink = m => h('button', { class: 'linkbtn', onclick: () => S.show(...detail(m)) }, m.title);
+  const table = (cls, heads, rows, foot) => h('table', { class: 'mytable ' + cls }, h('thead', null, h('tr', null, heads.map(t => h('th', { scope: 'col' }, t)))), h('tbody', null, rows), foot);
+
+  function dashboard() {
+    const all = data.missions, left = all.filter(todo).sort(byDue), graded = all.filter(scored);
+    const waiting = all.filter(m => st(m)[0] === 'pending').length, me = S.view.me;
+    const tile = (n, label, cls) => h('div', { class: 'stat ' + cls }, h('strong', null, n), h('span', null, label));
+    const groups = {};
+    all.forEach(m => (groups[m.subject.name] = groups[m.subject.name] || []).push(m));
+    return [
+      h('div', { class: 'whose' }, window.CB.avatar(me.avatar), h('div', null, h('h1', null, 'คะแนนของ' + (me.nickname || me.firstName)), h('p', null, [me.roomName, me.number && 'เลขที่ ' + me.number].filter(Boolean).join(' · ')))),
+      h('div', { class: 'stats mine' }, tile(graded.length ? got(graded) : '–', graded.length ? 'คะแนนที่ตรวจแล้ว' : 'ยังไม่มีคะแนน', 's1'), tile(left.length, 'งานค้างส่ง', 's2'),
+        tile(waiting, 'รอครูตรวจ', 's4'), tile(all.filter(m => st(m)[0] === 'passed').length + '/' + all.length, 'งานที่ผ่านแล้ว', 's3')),
+      h('section', { class: 'card' }, h('h2', null, 'งานค้างส่ง' + (left.length ? ' ' + left.length + ' งาน' : '')),
+        left.length ? table('todo', ['งาน', 'กำหนด', ''], left.map(m => {
+          const late = m.dueAt && data.now > m.dueAt, redo = !!m.submission;
+          return h('tr', null, h('td', null, h('b', null, m.title), h('small', null, m.subject.name + (redo ? ' · ครูให้แก้ไข' : ''))),
+            h('td', null, h('span', { class: 'tag ' + (late ? 'overdue' : 'none') }, dueText(m)), m.dueAt ? h('small', null, thDate(m.dueAt.slice(0, 10))) : null),
+            h('td', null, h('button', { class: 'btn small', 'aria-label': (redo ? 'แก้งาน ' : 'ส่งงาน ') + m.title, onclick: () => S.show(...detail(m)) }, redo ? 'แก้งาน' : 'ส่ง')));
+        })) : h('p', null, 'ไม่มีงานค้าง เก่งมาก!')),
+      ...Object.entries(groups).map(([name, list]) => {
+        const done = list.filter(scored);
+        return h('section', { class: 'card' }, h('h2', null, name),
+          table('scores', ['งาน', 'สถานะ', 'คะแนน'], list.map(m => h('tr', null, h('td', null, openLink(m)), h('td', null, mark(m)),
+            h('td', null, scored(m) ? h('b', null, m.submission.score + '/' + m.maxScore) : m.maxScore ? '–/' + m.maxScore : '–'))),
+          h('tfoot', null, h('tr', null, h('th', { scope: 'row', colspan: 2 }, 'รวมเฉพาะงานที่ตรวจแล้ว'), h('td', null, h('b', null, done.length ? got(done) : '–'))))));
+      })
+    ];
+  }
+
   S.pages.grades = async () => {
     await load();
     if (!data.missions.length) return S.empty('book', 'ยังไม่มีภารกิจ');
-    const groups = {};
-    data.missions.forEach(m => (groups[m.subject.name] = groups[m.subject.name] || []).push(m));
-    return open() || [h('h1', null, 'คะแนนของฉัน'), ...Object.entries(groups).map(([name, list]) => {
-      const graded = list.filter(m => m.submission && m.submission.score !== null);
-      const sum = f => Math.round(graded.reduce((t, m) => t + f(m), 0) * 100) / 100;
-      return h('section', { class: 'card' }, h('h2', null, name),
-        h('p', { class: 'score' }, graded.length ? 'ได้ ' + sum(m => m.submission.score) + ' จาก ' + sum(m => m.maxScore) + ' คะแนนที่ตรวจแล้ว' : 'ยังไม่มีงานที่ตรวจ'),
-        h('ul', { class: 'gradelist' }, list.map(m => h('li', null, h('button', { class: 'linkbtn', onclick: () => S.show(...detail(m)) }, m.title), tag(st(m)),
-          m.submission && m.submission.score !== null ? h('b', null, m.submission.score + '/' + m.maxScore) : null))));
-    })];
+    return open() || dashboard();
   };
 })();

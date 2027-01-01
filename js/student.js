@@ -9,14 +9,16 @@
 
   const show = (...nodes) => { app.replaceChildren(...nodes.filter(Boolean)); window.scrollTo(0, 0); };
   const mascot = (name, alt) => h('img', { class: 'mascot', src: 'assets/ui/mascot/' + name + '.png', alt });
+  /* น้องหมาถือป้าย ข้อความบนป้ายเปลี่ยนได้ */
+  const sign = text => h('div', { class: 'mascot signbox' }, h('img', { src: 'assets/ui/mascot/sign.png', alt: 'น้องหมาถือป้าย' }), h('b', null, text));
   const bubble = text => h('p', { class: 'bubble' }, text);
   const pick = list => list[Math.floor(Math.random() * list.length)];
   const loading = () => h('p', { class: 'loading' }, 'กำลังโหลด…');
   const empty = (img, text) => h('section', { class: 'card center' }, mascot(img, ''), h('p', null, text));
 
-  function problem(message, retry) {
+  function problem(message, retry, board) {
     nav.hidden = true;
-    show(h('section', { class: 'card center' }, mascot('sign', 'น้องหมาถือป้าย'), h('h1', null, 'โฮ่ง! ติดขัดนิดหน่อย'), h('p', null, message),
+    show(h('section', { class: 'card center' }, sign(board || 'ขอแป๊บนะ!'), h('h1', null, 'โฮ่ง! ติดขัดนิดหน่อย'), h('p', null, message),
       retry && h('button', { class: 'btn', onclick: retry }, 'ลองใหม่')));
   }
 
@@ -44,7 +46,7 @@
 
   async function start() {
     const cfg = window.CB_CONFIG;
-    if (!cfg.API_URL || !cfg.LIFF_ID) return problem('ระบบยังอยู่ระหว่างการตั้งค่า กรุณารอคุณครูสักครู่');
+    if (!cfg.API_URL || !cfg.LIFF_ID) return problem('ระบบยังอยู่ระหว่างการตั้งค่า กรุณารอคุณครูสักครู่', null, 'กำลังจัดห้อง');
     try {
       if (!window.liff) throw new Error('โหลดระบบ LINE ไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่');
       await window.liff.init({ liffId: cfg.LIFF_ID });
@@ -89,7 +91,7 @@
       const nodes = await fn();
       if (mine === turn) show(...[].concat(nodes));
     } catch (e) {
-      if (mine === turn && e.code !== 'auth') show(h('section', { class: 'card center' }, mascot('sign', ''), h('p', null, e.message), h('button', { class: 'btn', onclick: () => go(page) }, 'ลองใหม่')));
+      if (mine === turn && e.code !== 'auth') show(h('section', { class: 'card center' }, sign('ลองอีกที!'), h('p', null, e.message), h('button', { class: 'btn', onclick: () => go(page) }, 'ลองใหม่')));
     }
   }
 
