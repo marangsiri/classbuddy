@@ -468,7 +468,7 @@ dialog::backdrop{background:#33264780;backdrop-filter:blur(4px)}
   --doodle:#5d3a2a;--ink:#47301f;--muted:#6f5646;--paper:#fffdf8;--edge:#5d3a2a;
   --coral:#ff8f80;--yellow:#ffd54a;--sky:#7fcdf5;--mint:#8fdc9a;--orange:#ffab4f;--pink:#ffa9a0;
   --shade:#ecdcc6;--lift:0 6px 0 #ecdcc6;
-  --wax:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='120'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .5' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 -2.6 1.55'/%3E%3C/filter%3E%3Crect width='160' height='120' filter='url%28%23f%29' opacity='.36'/%3E%3C/svg%3E");
+  --wax:url("../assets/ui/wax.png");
 }
 body{color:var(--ink);background:#fff8ea url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' fill='none' stroke='%238a5a44' stroke-opacity='.11' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M44 34l6 13 14 2-10 10 3 14-13-7-12 7 2-14-11-10 15-2z'/%3E%3Cpath d='M282 180l22 34-5 14-13-6-22-34zM277 194l13-8'/%3E%3Cpath d='M52 262c-12 0-12-16 0-16 2-14 22-14 25-2 14-4 20 16 6 18z'/%3E%3Cpath d='M200 70l30-8 4 34-30 8zM206 78l20-5M208 88l20-5'/%3E%3Cpath d='M176 300c8-8 14 8 22 0s14 8 22 0'/%3E%3Cpath d='M140 176l10-16 11 16z'/%3E%3C/svg%3E") 0 0/360px}
 .top,.teacher .top{background:var(--wax),#ffd54a;border-bottom:3px solid var(--doodle);box-shadow:none}
@@ -526,3 +526,32 @@ dialog{background:var(--paper)}dialog::backdrop{background:#47301f80}
 @media print{body{background:#fff!important}.card,.stat,.cell{border:1px solid #aaa;box-shadow:none;background:#fff}}
 @media(prefers-reduced-motion:reduce){.navb i{animation:none!important}}
 .toolbar+.subtabs,.toolbar{margin-bottom:16px}.card .toolbar{margin-bottom:10px}.dots i{border-color:var(--doodle)}
+/* ---------- ปรับตามอาร์ตไดเรกเตอร์ 1 ม.ค. 2027 ---------- */
+/* แถบน้องหมาทวงงาน: เตี้ย ให้เห็นรายการงานทันที */
+.nag{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.nag .mascot{width:132px;max-width:38%;margin:0;flex:none}
+.nag .bubble{flex:1;margin:0;text-align:left;line-height:1.5}
+.nag .bubble::after{top:calc(50% - 7px);left:-8px;transform:rotate(-45deg)}
+.hello .mascot{width:196px}
+.card .bubble{margin-top:12px}
+.wrap>progress{margin-bottom:18px}
+.say span{display:block}
+/* เมนูย่อย 4 ปุ่มของนักเรียนอยู่แถวเดียว และตารางเพื่อนไม่ล้นการ์ด */
+.student .subtabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.student .subtabs .tab{padding:8px 2px;font-size:clamp(.68rem,3.2vw,.82rem)}
+.friends{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}
+.friend{padding:8px 0;min-width:0}.friend .ava{width:46px;height:46px}.pair{min-height:52px}.pair img{width:44px;height:44px;margin-left:-10px}
+@media(min-width:701px){.card>.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* เก็บสีม่วงของชุดเก่าที่ตกค้าง */
+.ava{border:2px solid var(--doodle);box-shadow:none}.ava.sm{border-width:1.5px}
+.stage{box-shadow:0 4px 0 var(--shade)}
+.count{background:#c4412b}.cell .count{background:#ffdf88}
+input::placeholder,textarea::placeholder{color:#7d6655}
+.errors{color:#b02a1c}#toast.bad{background:#a8301f}
+.pick{border-color:#eadbc4}.tabs{scrollbar-color:#dcc8ae transparent}
+.tag.locked{color:var(--muted)}.tag.approved,.tag.passed,.tag.r-uncommon{background:#dcf1cf;color:#2f5a2c}
+.tag.overdue{background:#ffd5cc;color:#8b2b1d}
+.toolwrap:fullscreen,.toolwrap.fill{background:#fff8ea}
+/* แบนเนอร์หน้าครูบนคอม: ภาพกว้างที่เห็นโรงเรียนและครูครบตัว */
+@media(min-width:701px){.teacher .wrap.wide:has(>.stats)::before{box-sizing:border-box;min-height:0;aspect-ratio:2172/427;padding:3% 52% 0 34px;background:url('../assets/ui/tbanner.jpg') center/cover}}
+@media(max-width:700px){.teacher .wrap.wide:has(>.stats)::before{padding-right:54%;font-size:1.05rem}}
