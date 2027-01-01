@@ -121,7 +121,7 @@
     setTimeout(() => {
       if (!here()) return;
       card.replaceChildren(...[h('div', { class: 'hatch burst' }, h('img', { class: 'shell', src: 'assets/items/i04.png', alt: '' }), h('img', { class: 'born', src: 'assets/chars/' + c.characterId + '.png', alt: c.name })),
-        h('h1', null, c.name), h('p', null, h('span', { class: 'tag r-' + c.rarity }, c.rarity), ' ' + c.set), h('p', null, 'นิสัย: ' + c.trait), h('p', null, c.story),
+        h('h1', null, c.name), h('p', null, h('span', { class: 'tag r-' + c.rarity }, S.RARE[c.rarity]), ' ' + c.set), h('p', null, 'นิสัย: ' + c.trait), h('p', null, c.story),
         c.duplicate ? h('p', { class: 'hint' }, 'ตัวนี้มีแล้ว แลกตัวซ้ำเป็นเหรียญได้ในหน้าสะสม') : null,
         h('button', { class: 'btn', onclick: () => S.go('collection') }, 'ดูคอลเลกชัน'), h('button', { class: 'btn ghost', onclick: () => S.go('english') }, 'กลับ')].filter(Boolean));
     }, 1600);

@@ -4,6 +4,7 @@
   const { h, toast, busy, avatar, popup } = window.CB;
   const S = window.CB.S;
   const RARE = { common: 'ธรรมดา', uncommon: 'ไม่ธรรมดา', rare: 'หายาก', epic: 'หายากมาก', legendary: 'ตำนาน' };
+  S.RARE = RARE;
   const THEME = { newyear: 'สุขสันต์ปีใหม่', songkran: 'สงกรานต์ชุ่มฉ่ำ', loykrathong: 'ลอยกระทง', christmas: 'คริสต์มาสแสนอบอุ่น' };
   const charImg = (id, alt, cls) => h('img', { class: cls || '', src: 'assets/chars/' + id + '.png', alt: alt || '', loading: 'lazy' });
   const itemImg = (id, alt) => h('img', { src: 'assets/items/' + id + '.png', alt, loading: 'lazy' });
@@ -31,23 +32,41 @@
     return box;
   });
 
-  const MENU = [['book', 'ตัวละคร'], ['shop', 'ร้านค้า'], ['room', 'ห้องของฉัน'], ['friends', 'ห้องเรียน']];
+  const MENU = [['book', 'กล่องสะสม'], ['shop', 'ร้านค้า'], ['room', 'ห้องของฉัน'], ['friends', 'ห้องเรียน']];
   S.pages.collection = async () => {
     if (part !== 'friends') data = await S.call('game');
     const menu = h('div', { class: 'subtabs' }, MENU.map(([id, label]) => h('button', { class: 'tab', 'aria-current': id === part ? 'page' : null, onclick: () => { part = id; S.go('collection'); } }, label)));
     return [menu, ...[].concat(await ({ book, shop, room, friends }[part])())];
   };
 
+  /* กล่องสะสม: เห็นว่าได้ตัวไหนแล้ว ยังขาดตัวไหน และแต่ละตัวหายากแค่ไหน */
+  const SHOW = [['all', 'ทั้งหมด'], ['got', 'ได้แล้ว'], ['left', 'ยังไม่ได้']];
+  let rare = '', show = 'all';
   function book() {
-    const sets = [...new Set(data.characters.map(c => c.set))];
-    return [h('p', { class: 'hint center' }, 'สะสมแล้ว ' + data.kinds + '/' + data.total + ' ตัว · ฟักไข่จาก Daily English เพื่อรับตัวใหม่'),
-      h('progress', { max: data.total, value: data.kinds, 'aria-label': 'ความคืบหน้าคอลเลกชัน' }),
-      ...sets.map(set => {
-        const list = data.characters.filter(c => c.set === set);
-        return h('section', { class: 'card' }, h('h2', null, set + ' ' + list.filter(c => c.count).length + '/' + list.length),
-          h('div', { class: 'book' }, list.map(c => h('button', { class: 'cell r-' + c.rarity + (c.count ? '' : ' locked'), 'aria-label': c.count ? c.name : 'ยังไม่ได้ (' + RARE[c.rarity] + ')', onclick: () => about(c) },
-            charImg(c.characterId, ''), h('span', null, c.count ? c.name : '???'), c.count > 1 ? h('b', { class: 'count' }, '×' + c.count) : null))));
-      })];
+    const all = data.characters, sets = [...new Set(all.map(c => c.set))], got = list => list.filter(c => c.count).length;
+    const box = h('div');
+    const draw = () => {
+      const seen = all.filter(c => (!rare || c.rarity === rare) && (show === 'all' || !!c.count === (show === 'got')));
+      const tap = fn => () => { fn(); draw(); };
+      box.replaceChildren(
+        h('section', { class: 'card mybox' }, h('h2', null, 'กล่องสะสมของฉัน ' + data.kinds + '/' + data.total),
+          h('progress', { max: data.total, value: data.kinds, 'aria-label': 'ความคืบหน้าคอลเลกชัน' }),
+          h('p', { class: 'hint' }, 'กดเลือกดูตามความหายาก กดซ้ำเพื่อดูทั้งหมด'),
+          h('div', { class: 'rares' }, Object.keys(RARE).map(k => {
+            const list = all.filter(c => c.rarity === k);
+            return h('button', { class: 'rarebtn r-' + k, 'aria-pressed': String(rare === k), onclick: tap(() => { rare = rare === k ? '' : k; }) }, h('b', null, got(list) + '/' + list.length), h('span', null, RARE[k]));
+          })),
+          h('div', { class: 'subtabs showing' }, SHOW.map(([k, label]) => h('button', { class: 'tab', 'aria-pressed': String(show === k), onclick: tap(() => { show = k; }) }, label)))),
+        ...(seen.length ? sets.filter(set => seen.some(c => c.set === set)).map(set => {
+          const whole = all.filter(c => c.set === set);
+          return h('section', { class: 'card' }, h('h2', null, set + ' ' + got(whole) + '/' + whole.length),
+            h('div', { class: 'book' }, seen.filter(c => c.set === set).map(c => h('button', { class: 'cell r-' + c.rarity + (c.count ? '' : ' locked'), 'aria-label': (c.count ? c.name : 'ยังไม่ได้') + ' (' + RARE[c.rarity] + ')' + (c.count > 1 ? ' มี ' + c.count + ' ตัว' : ''), onclick: () => about(c) },
+              charImg(c.characterId, ''), h('span', null, c.count ? c.name : '???'), h('i', { class: 'tag r-' + c.rarity }, RARE[c.rarity]), c.count > 1 ? h('b', { class: 'count' }, '×' + c.count) : null))));
+        }) : [h('section', { class: 'card center' }, h('p', null, show === 'left' ? 'เก็บ' + (rare ? 'ระดับ' + RARE[rare] : '') + 'ครบแล้ว เก่งมาก!' : 'ยังไม่มีตัวแบบนี้ ไปฟักไข่ใน Daily English กัน'),
+          show === 'left' ? null : h('button', { class: 'btn', onclick: () => S.go('english') }, 'ไปฟักไข่'))]));
+    };
+    draw();
+    return [box];
   }
 
   function about(c) {
