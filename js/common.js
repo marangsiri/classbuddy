@@ -20,7 +20,7 @@
 
   /* ลองใหม่เฉพาะกรณีระบบแน่นหรือเน็ตสะดุด คำสั่งอ่านลองใหม่ได้เสมอ
      คำสั่งเขียนลองใหม่เมื่อ Backend ยืนยันว่ายังไม่ได้เขียน (busy) หรือส่งซ้ำได้โดยไม่ซ้ำ (safe) */
-  const SAFE = new Set(['publicConfig', 'me', 'lineLogin', 'teacherLogin', 'overview', 'listStudents', 'listAudit', 'register', 'cancelClaim', 'updateProfile', 'decideLinks', 'setRoomActive', 'setCurrentTerm', 'listSubjects', 'listMissions', 'missionBoard', 'scoreTable', 'teacherFile', 'myMissions', 'classmates', 'myFile', 'submit', 'setSubjectStatus', 'setMissionStatus', 'gradeSubmission', 'attRoster', 'attSave', 'attClose', 'attStats', 'riskList', 'saveSettings', 'dashboard', 'checkin', 'myAttendance', 'upload', 'teacherUpload', 'saveMission', 'saveSubject', 'english', 'learn', 'quiz', 'hatch', 'review', 'listWords', 'game', 'buy', 'saveRoom', 'classroom', 'getTheme', 'setTheme']);
+  const SAFE = new Set(['publicConfig', 'me', 'lineLogin', 'teacherLogin', 'overview', 'listStudents', 'listAudit', 'register', 'cancelClaim', 'updateProfile', 'decideLinks', 'setRoomActive', 'setCurrentTerm', 'listSubjects', 'listMissions', 'missionBoard', 'scoreTable', 'teacherFile', 'myMissions', 'classmates', 'myFile', 'submit', 'setSubjectStatus', 'setMissionStatus', 'gradeSubmission', 'attRoster', 'attSave', 'attClose', 'attStats', 'riskList', 'saveSettings', 'dashboard', 'checkin', 'myAttendance', 'upload', 'teacherUpload', 'saveMission', 'saveSubject', 'english', 'learn', 'quiz', 'hatch', 'review', 'listWords', 'game', 'buy', 'saveRoom', 'classroom', 'getTheme', 'setTheme', 'setPhoto', 'removePhoto', 'myPhoto', 'photos', 'dropStudentPhoto', 'askErase', 'cancelRequest']);
 
   async function api(action, data, session) {
     const url = window.CB_CONFIG.API_URL;
@@ -105,5 +105,49 @@
     return { el: h('div', { class: 'field' }, h('span', null, 'อวาตาร์ของฉัน'), box), get value() { return value; } };
   }
 
-  window.CB = { h, api, toast, busy, avatar, field, select, avatarPicker };
+  const photoImg = (src, size, alt) => h('img', { class: 'ava photo' + (size ? ' ' + size : ''), src, alt });
+
+  /* รูปถ่าย: ตัดเป็นจัตุรัสและย่อในเครื่องก่อนส่ง (ตำแหน่งที่ถ่ายซึ่งติดมากับรูปหายไปด้วย) */
+  async function shrinkPhoto(file) {
+    const bad = () => new Error('อ่านรูปนี้ไม่ได้ ลองเลือกรูปอื่นหรือถ่ายใหม่');
+    let pic;
+    try { pic = await createImageBitmap(file); }
+    catch (e) {
+      pic = h('img');
+      try {
+        pic.src = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(file); });
+        await pic.decode();
+      } catch (_) { throw bad(); }
+    }
+    const w = pic.naturalWidth || pic.width, t = pic.naturalHeight || pic.height, side = Math.min(w, t), N = 360;
+    if (!side) throw bad();
+    const canvas = h('canvas', { width: N, height: N }), g = canvas.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, N, N);
+    g.drawImage(pic, (w - side) / 2, (t - side) * 0.25, side, side, 0, 0, N, N); // รูปแนวตั้งหน้ามักอยู่ค่อนไปด้านบน
+    let data = '';
+    for (const q of [0.86, 0.7, 0.5]) { data = canvas.toDataURL('image/jpeg', q).split(',')[1]; if (data.length < 90000) break; }
+    return data;
+  }
+
+  /* value: null = ไม่ได้เปลี่ยน, '' = เอารูปออก, อื่น ๆ = รูปใหม่ (base64) · fresh = รูปที่ถือไว้ยังต้องส่งใหม่ */
+  function photoPicker(src, fresh) {
+    let value = fresh && src ? src.split(',')[1] : null;
+    const box = h('div', { class: 'photobox' });
+    const file = h('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp', hidden: true, onchange: () => {
+      const f = file.files[0];
+      file.value = '';
+      if (f) busy(pick, async () => { value = await shrinkPhoto(f); src = 'data:image/jpeg;base64,' + value; }).then(draw);
+    } });
+    const pick = h('button', { class: 'btn small', type: 'button', onclick: () => file.click() });
+    const drop = h('button', { class: 'btn small ghost', type: 'button', onclick: () => { value = ''; src = ''; draw(); } }, 'เอารูปออก');
+    const draw = () => {
+      box.replaceChildren(src ? photoImg(src, 'xxl', 'รูปของฉัน') : h('span', { class: 'ava xxl nophoto' }, 'รูปของฉัน'));
+      pick.textContent = src ? 'เปลี่ยนรูป' : 'เลือกหรือถ่ายรูป'; drop.hidden = !src;
+    };
+    draw();
+    return { el: h('div', { class: 'field photofield' }, h('span', null, 'รูปถ่ายของฉัน'), h('div', { class: 'photorow' }, box, h('div', null, pick, drop, file)),
+      h('p', { class: 'hint' }, 'ไม่บังคับ ใช้รูปที่เห็นหน้าชัด คนที่เห็นมีแค่ตัวเองกับคุณครู')), get value() { return value; } };
+  }
+
+  window.CB = { h, api, toast, busy, avatar, field, select, avatarPicker, photoImg, photoPicker };
 })();

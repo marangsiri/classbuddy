@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const { h, api, toast, busy, avatar, field, select } = window.CB;
+  const { h, api, toast, busy, avatar, field, select, photoImg } = window.CB;
   const app = document.getElementById('app'), tabs = document.getElementById('tabs'), dlg = document.getElementById('dlg'), logoutBtn = document.getElementById('logout');
   const KEY = 'cb.teacher';
   let session = sessionStorage.getItem(KEY) || '', info = null, students = [], tab = 'overview';
@@ -15,10 +15,43 @@
   const roomOptions = () => info.rooms.filter(r => r.active).map(r => [r.roomId, r.name]);
 
   function logout() {
-    session = ''; sessionStorage.removeItem(KEY); students = []; info = null;
+    session = ''; sessionStorage.removeItem(KEY); students = []; info = null; pics.clear(); queue.length = 0;
     tabs.hidden = true; logoutBtn.hidden = true; dlg.close(); loginView();
   }
   logoutBtn.addEventListener('click', logout);
+
+  /* รูปนักเรียน: โหลดเฉพาะแถวที่เห็นบนจอ รวมคำขอทีละ 12 คน เก็บในหน่วยความจำของแท็บนี้เท่านั้น */
+  const pics = new Map(), queue = [], waitingBox = new WeakMap();
+  let running = 0, timer = 0;
+  const watcher = new IntersectionObserver(list => {
+    for (const e of list) if (e.isIntersecting) { watcher.unobserve(e.target); queue.push([e.target, ...waitingBox.get(e.target)]); }
+    clearTimeout(timer); timer = setTimeout(pump, 80);
+  });
+  function pump() {
+    while (running < 3 && queue.length && session) {
+      const batch = queue.splice(0, 12);
+      running++;
+      call('photos', { studentIds: batch.map(b => b[1].studentId) }).then(out => batch.forEach(([box, s, size]) => {
+        const data = out.photos[s.studentId];
+        if (data) { pics.set(s.photo, 'data:image/jpeg;base64,' + data); fill(box, s, size); }
+      })).catch(() => {}).finally(() => { running--; pump(); });
+    }
+  }
+  const fullName = s => { const c = s.claim || s; return (c.firstName || s.firstName) + ' ' + (c.lastName || s.lastName) + (c.nickname ? ' (' + c.nickname + ')' : ''); };
+  function fill(box, s, size) {
+    box.replaceChildren(h('button', { class: 'facebtn', type: 'button', 'aria-label': 'ดูรูปใหญ่ของ ' + fullName(s), onclick: () => {
+      const drop = h('button', { class: 'btn ghost', type: 'button', onclick: () => confirm('ลบรูปของ ' + s.firstName + '? นักเรียนใส่รูปใหม่เองได้') && act(drop, 'dropStudentPhoto', { studentId: s.studentId }, 'ลบรูปแล้ว').then(() => document.getElementById('viewer').close()) }, 'ลบรูปนี้');
+      window.CB.popup(h('div', { class: 'center' }, h('img', { class: 'bigface', src: pics.get(s.photo), alt: 'รูปของ ' + fullName(s) }), h('h2', null, fullName(s)), h('p', null, roomName(s.roomId) + ' เลขที่ ' + (s.number || '-') + ' · รหัส ' + s.studentCode), drop));
+    } }, photoImg(pics.get(s.photo), size, 'รูปของ ' + fullName(s))));
+  }
+  function face(s, size) {
+    const box = h('span', { class: 'face' }, avatar((s.claim || s).avatar, size));
+    if (!s.photo) return box;
+    if (pics.has(s.photo)) fill(box, s, size);
+    else { waitingBox.set(box, [s, size]); watcher.observe(box); }
+    return box;
+  }
+  const requests = () => students.filter(s => s.status === 'active' && s.request);
 
   function loginView() {
     const code = field('รหัสครู', { type: 'password', autocomplete: 'current-password', required: true });
@@ -43,7 +76,7 @@
   let drawTurn = 0;
   async function draw() {
     const mine = ++drawTurn;
-    const waiting = students.filter(s => s.linkStatus === 'pending' && s.status === 'active').length;
+    const waiting = students.filter(s => s.linkStatus === 'pending' && s.status === 'active').length + requests().length;
     tabs.replaceChildren(...TABS.map(([id, label]) => h('button', { class: 'tab tab-' + id, 'aria-current': id === tab ? 'page' : null, onclick: () => { tab = id; draw(); } },
       label, id === 'pending' && waiting ? h('b', { class: 'count' }, waiting) : null)));
     const view = views[tab];
@@ -86,12 +119,12 @@
       summary.textContent = rows.length + ' คน';
       body.replaceChildren(...rows.map(s => h('tr', null,
         h('td', null, roomName(s.roomId)), h('td', null, s.number || '-'), h('td', null, s.studentCode),
-        h('td', { class: 'name' }, avatar(s.avatar, 'sm'), s.firstName + ' ' + s.lastName + (s.nickname ? ' (' + s.nickname + ')' : '')),
+        h('td', { class: 'name' }, face(s, 'md'), s.firstName + ' ' + s.lastName + (s.nickname ? ' (' + s.nickname + ')' : '')),
         h('td', null, h('span', { class: 'tag ' + (s.linkStatus || 'none') }, s.linkStatus === 'approved' ? 'เชื่อมแล้ว' : s.linkStatus === 'pending' ? 'รออนุมัติ' : 'ยังไม่เชื่อม')),
         h('td', { class: 'actions' }, s.status === 'archived'
           ? [h('button', { class: 'btn small', onclick: e => act(e.currentTarget, 'setStudentStatus', { studentId: s.studentId, status: 'active' }, 'นำกลับแล้ว') }, 'นำกลับ'),
             h('button', { class: 'btn small ghost', onclick: e => {
-              const code = prompt('ลบข้อมูลทั้งหมดของ ' + s.firstName + ' ' + s.lastName + ' ถาวร (งาน คะแนน เช็กชื่อ ของสะสม)\nพิมพ์รหัสนักเรียน ' + s.studentCode + ' เพื่อยืนยัน');
+              const code = prompt('ลบข้อมูลทั้งหมดของ ' + s.firstName + ' ' + s.lastName + ' ถาวร (รูป งาน คะแนน เช็กชื่อ ของสะสม)\nพิมพ์รหัสนักเรียน ' + s.studentCode + ' เพื่อยืนยัน');
               if (code !== null) act(e.currentTarget, 'eraseStudent', { studentId: s.studentId, confirm: code }, 'ลบข้อมูลถาวรแล้ว');
             } }, 'ลบถาวร')]
           : [h('button', { class: 'btn small ghost', onclick: () => editStudent(s) }, 'แก้ไข'),
@@ -107,7 +140,7 @@
     return [h('section', { class: 'card' },
       h('div', { class: 'toolbar' }, room.el, q.el, h('button', { class: 'btn', onclick: () => editStudent() }, '+ เพิ่มนักเรียน'), h('button', { class: 'btn ghost', onclick: exportCsv }, 'ส่งออก CSV')),
       h('label', { class: 'check' }, arch, 'ดูคนที่นำออกแล้ว'), summary,
-      h('div', { class: 'scroll' }, h('table', null, h('thead', null, h('tr', null, ['ห้อง', 'เลขที่', 'รหัส', 'ชื่อ', 'LINE', ''].map(t => h('th', null, t)))), body)))];
+      h('div', { class: 'scroll' }, h('table', { class: 'people' }, h('thead', null, h('tr', null, ['ห้อง', 'เลขที่', 'รหัส', 'ชื่อ', 'LINE', ''].map(t => h('th', null, t)))), body)))];
   }
 
   async function act(button, action, data, done) {
@@ -151,17 +184,20 @@
 
   /* ---------- รออนุมัติ ---------- */
   function pendingView() {
-    const list = students.filter(s => s.linkStatus === 'pending' && s.status === 'active');
+    const list = students.filter(s => s.linkStatus === 'pending' && s.status === 'active'), asks = requests();
+    const askCard = asks.length ? h('section', { class: 'card' }, h('h2', null, 'คำขอจากนักเรียน'), asks.map(askRow)) : null;
+    if (!list.length && askCard) return [askCard];
     if (!list.length) return [h('section', { class: 'card center' }, h('img', { class: 'mascot', src: 'assets/ui/mascot/sleep.png', alt: 'น้องเล็กนอน' }), h('p', null, 'ไม่มีคนรออนุมัติ เล็กขอนอนต่อนะ'))];
     const matched = list.filter(s => s.claim && s.claim.matched && !s.conflict);
-    return [h('section', { class: 'card' },
+    return [askCard, h('section', { class: 'card' },
       h('p', { class: 'hint' }, '“ตรงกับรายชื่อ” แปลว่าข้อมูลที่กรอกถูกต้อง แต่เพื่อนที่รู้ข้อมูลกันก็กรอกได้ ให้ดูชื่อบัญชี LINE หรือให้อนุมัติในคาบต่อหน้าเจ้าตัว'),
       matched.length ? h('button', { class: 'btn', onclick: e => act(e.currentTarget, 'decideLinks', { studentIds: matched.map(s => s.studentId), decision: 'approve' }, 'อนุมัติแล้ว') }, 'อนุมัติคนที่ตรงกับรายชื่อทั้งหมด (' + matched.length + ')') : null,
       list.map(s => {
         const c = s.claim || {};
-        return h('article', { class: 'claim' }, avatar(c.avatar),
+        return h('article', { class: 'claim' }, face(s, 'lg'),
           h('div', null, h('b', null, (c.firstName || s.firstName) + ' ' + (c.lastName || s.lastName) + ' (' + (c.nickname || '-') + ')'),
             h('p', null, 'รหัส ' + s.studentCode + ' · ' + roomName(c.roomId) + ' เลขที่ ' + c.number),
+            s.photo ? null : h('p', { class: 'hint' }, 'ยังไม่ได้ใส่รูป'),
             c.lineName ? h('p', { class: 'hint' }, 'ชื่อบัญชี LINE: ' + c.lineName) : null,
             s.conflict ? h('p', { class: 'errors' }, 'มีอีกบัญชีพยายามใช้รหัสนี้ โปรดถามเจ้าตัวก่อนอนุมัติ') : null,
             h('span', { class: 'tag ' + (c.matched ? 'approved' : 'pending') }, c.matched ? 'ตรงกับรายชื่อ' : s.source === 'self' ? 'ไม่มีในรายชื่อ' : 'ข้อมูลไม่ตรง: ในระบบคือ ' + s.firstName + ' ' + s.lastName + ' ' + roomName(s.roomId) + ' เลขที่ ' + s.number)),
@@ -169,6 +205,26 @@
             h('button', { class: 'btn small', onclick: e => act(e.currentTarget, 'decideLinks', { studentIds: [s.studentId], decision: 'approve' }, 'อนุมัติแล้ว') }, 'อนุมัติ'),
             h('button', { class: 'btn small ghost', onclick: e => act(e.currentTarget, 'decideLinks', { studentIds: [s.studentId], decision: 'remove' }, 'ปฏิเสธแล้ว') }, 'ปฏิเสธ')));
       }))];
+  }
+
+  /* คำขอแก้ไขหรือลบข้อมูลที่นักเรียนส่งมา */
+  function askRow(s) {
+    const r = s.request, was = { firstName: s.firstName, lastName: s.lastName, studentCode: s.studentCode, number: s.number, roomId: s.roomId };
+    const LABEL = { firstName: 'ชื่อ', lastName: 'นามสกุล', studentCode: 'รหัส', number: 'เลขที่', roomId: 'ห้อง' };
+    const text = (k, v) => k === 'roomId' ? roomName(v) : v || '-';
+    const decide = (kind, approve, done) => e => {
+      const data = { studentId: s.studentId, kind, approve };
+      if (kind === 'erase' && approve) {
+        data.confirm = prompt('ลบข้อมูลทั้งหมดของ ' + s.firstName + ' ' + s.lastName + ' ถาวร (รูป งาน คะแนน เช็กชื่อ ของสะสม)\nพิมพ์รหัสนักเรียน ' + s.studentCode + ' เพื่อยืนยัน');
+        if (data.confirm === null) return;
+      }
+      act(e.currentTarget, 'decideRequest', data, done);
+    };
+    const row = (title, body, ...buttons) => h('article', { class: 'claim' }, face(s, 'lg'), h('div', null, h('b', null, fullName(s)), h('p', null, title), body), h('div', { class: 'actions' }, buttons));
+    return [r.edit && row('ขอแก้ข้อมูล', h('ul', { class: 'diff' }, Object.keys(LABEL).filter(k => r.edit[k] !== was[k]).map(k => h('li', null, LABEL[k] + ': ' + text(k, was[k]) + ' → ', h('b', null, text(k, r.edit[k]))))),
+        h('button', { class: 'btn small', onclick: decide('edit', true, 'แก้ข้อมูลแล้ว') }, 'ยืนยัน'), h('button', { class: 'btn small ghost', onclick: decide('edit', false, 'ไม่รับคำขอแล้ว') }, 'ไม่รับ')),
+      r.erase && row('ขอลบข้อมูลทั้งหมด เมื่อ ' + window.CB.thDate(r.erase), h('p', { class: 'hint' }, 'ยืนยันแล้วจะลบรูป งาน คะแนน และเช็กชื่ออย่างถาวร'),
+        h('button', { class: 'btn small danger', onclick: decide('erase', true, 'ลบข้อมูลถาวรแล้ว') }, 'ลบถาวร'), h('button', { class: 'btn small ghost', onclick: decide('erase', false, 'ไม่รับคำขอแล้ว') }, 'ไม่ลบ'))];
   }
 
   /* ---------- นำเข้า ---------- */

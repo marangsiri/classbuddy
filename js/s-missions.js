@@ -142,7 +142,7 @@
     const groups = {};
     all.forEach(m => (groups[m.subject.name] = groups[m.subject.name] || []).push(m));
     return [
-      h('div', { class: 'whose' }, window.CB.avatar(me.avatar), h('div', null, h('h1', null, 'คะแนนของ' + (me.nickname || me.firstName)), h('p', null, [me.roomName, me.number && 'เลขที่ ' + me.number].filter(Boolean).join(' · ')))),
+      h('div', { class: 'whose' }, S.face(me), h('div', null, h('h1', null, 'คะแนนของ' + (me.nickname || me.firstName)), h('p', null, [me.roomName, me.number && 'เลขที่ ' + me.number].filter(Boolean).join(' · ')))),
       h('div', { class: 'stats mine' }, tile(graded.length ? got(graded) : '–', graded.length ? 'คะแนนที่ตรวจแล้ว' : 'ยังไม่มีคะแนน', 's1'), tile(left.length, 'งานค้างส่ง', 's2'),
         tile(waiting, 'รอครูตรวจ', 's4'), tile(all.filter(m => st(m)[0] === 'passed').length + '/' + all.length, 'งานที่ผ่านแล้ว', 's3')),
       h('section', { class: 'card' }, h('h2', null, 'งานค้างส่ง' + (left.length ? ' ' + left.length + ' งาน' : '')),
