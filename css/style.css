@@ -602,3 +602,7 @@ dialog{box-shadow:none}
 .cell .tag{font-style:normal;font-size:.68rem;padding:0 7px;margin-top:auto;white-space:nowrap}.cell.r-uncommon:not(.locked){background:#f0f8e8}
 .showing .tab[aria-pressed=true]{background:var(--wax),#ffd54a}
 @media(max-width:350px){.rares{grid-template-columns:repeat(3,minmax(0,1fr))}.book:not(.two){grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* เข้าหน้าครูด้วย LINE */
+.bycode{margin-top:18px;border-top:2px dashed #dcc8ae;padding-top:12px}.bycode summary{color:var(--muted);font-size:.92rem}.bycode form{margin-top:12px}
+.pairno{display:block;margin:6px auto 10px;padding:8px 12px;background:var(--wax),#ffd54a;border:2.5px solid var(--doodle);border-radius:24px 18px 27px 20px/20px 27px 18px 24px;font:700 2.6rem/1.3 'Mali',cursive;letter-spacing:.08em;user-select:all}
+.steps{text-align:left;margin:12px 0 16px;padding-left:24px}.steps li{margin-bottom:6px}
