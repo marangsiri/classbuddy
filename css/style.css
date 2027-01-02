@@ -553,7 +553,7 @@ input::placeholder,textarea::placeholder{color:#7d6655}
 .tag.overdue{background:#ffd5cc;color:#8b2b1d}
 .toolwrap:fullscreen,.toolwrap.fill{background:#fff8ea}
 /* แบนเนอร์หน้าครูบนคอม: ภาพกว้างที่เห็นโรงเรียนและครูครบตัว */
-@media(min-width:701px){.teacher .wrap.wide:has(>.stats)::before{box-sizing:border-box;min-height:0;aspect-ratio:2172/427;padding:3% 52% 0 34px;background:url('../assets/ui/tbanner.jpg') center/cover}}
+@media(min-width:701px){.teacher .wrap.wide:has(>.stats)::before{box-sizing:border-box;content:'วันนี้ครูอยาก\A ทำอะไรก่อนดีคะ';white-space:pre-line;min-height:0;aspect-ratio:2172/427;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 67% 0 4.5%;font-size:clamp(1rem,2.1vw,1.5rem);line-height:1.5;background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 695 262%27 preserveAspectRatio=%27none%27%3E%3Cpath d=%27M52 12C190 4 480 8 640 10c34 2 46 22 45 60 2 46 3 86-2 126-4 38-22 52-58 53-170 5-380 5-556 2-38-2-54-20-57-58C8 150 8 110 10 66 12 30 26 14 52 12z%27 fill=%27%23fffdf8%27 stroke=%27%235d3a2a%27 stroke-width=%279%27/%3E%3C/svg%3E") 3.6%/32% 62% no-repeat,url('../assets/ui/tbanner.jpg') center/cover}}
 @media(max-width:700px){.teacher .wrap.wide:has(>.stats)::before{padding-right:54%;font-size:1.05rem}}
 /* แดชบอร์ดคะแนนและงานค้างของนักเรียน */
 .whose{display:flex;align-items:center;gap:12px;margin-bottom:14px}.whose h1,.whose p{margin:0}.whose p{color:var(--muted)}
