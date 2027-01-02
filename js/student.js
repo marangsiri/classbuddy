@@ -81,6 +81,8 @@
       session = out.session;
       render(out.view);
     } catch (e) {
+      // ครูกดเข้าจากหน้าครูแล้วยกเลิกหรือไม่สำเร็จ: LINE พากลับมาที่นี่ก่อนเสมอ ให้ส่งกลับหน้าครู
+      if (/^\/teacher\.html/.test(new URLSearchParams(location.search).get('liff.state') || '')) return location.replace('teacher.html?line=fail');
       if (e.code === 'line_token') return expired();
       problem(e.message, () => location.reload());
     }

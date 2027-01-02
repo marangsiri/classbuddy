@@ -53,17 +53,70 @@
   }
   const requests = () => students.filter(s => s.status === 'active' && s.request);
 
-  function loginView() {
+  async function enter(token) {
+    session = token; sessionStorage.setItem(KEY, session);
+    await refresh();
+  }
+
+  /* ---------- เข้าด้วย LINE ของครู ---------- */
+  const inLine = () => !!window.liff && window.liff.isInClient();
+  /* ทิ้งการล็อกอิน LINE ที่ค้างในเบราว์เซอร์ คนที่ใช้เครื่องต่อจะได้กดเข้าแทนครูไม่ได้ */
+  const leaveLine = () => { if (!inLine()) window.liff.logout(); };
+  let lineReady = null;
+  const initLine = () => lineReady = lineReady || (async () => {
+    if (!window.liff || !window.CB_CONFIG.LIFF_ID) throw new Error('โหลดระบบ LINE ไม่สำเร็จ ลองใหม่ หรือใช้รหัสครูด้านล่าง');
+    await window.liff.init({ liffId: window.CB_CONFIG.LIFF_ID });
+  })().catch(e => { lineReady = null; throw e; });
+
+  async function lineEnter() {
+    await initLine();
+    if (window.liff.isLoggedIn()) return lineCheck();
+    // LINE พากลับหน้าแรกของเว็บก่อน แล้ว SDK ส่งต่อมาหน้านี้พร้อม ?line=1
+    window.liff.login({ redirectUri: location.origin + location.pathname + '?line=1' });
+  }
+
+  async function lineCheck(shown) {
+    const idToken = window.liff.getIDToken();
+    if (!idToken) throw new Error('ตั้งค่า LINE ยังไม่ครบ (ไม่มีสิทธิ์ openid)');
+    let out;
+    try { out = await api('teacherLine', { idToken }); }
+    catch (e) {
+      if (e.code === 'line_token') {
+        leaveLine();
+        return loginView(inLine() ? 'การเข้าสู่ระบบหมดอายุ ปิดหน้านี้แล้วเปิดจาก LINE อีกครั้งนะคะ' : 'การเข้าสู่ระบบ LINE หมดอายุ กดปุ่มอีกครั้งนะคะ');
+      }
+      if (e.code === 'forbidden') { leaveLine(); return loginView('บัญชี LINE นี้ไม่ใช่บัญชีของคุณครูค่ะ'); }
+      throw e;
+    }
+    if (out.pair) return pairView(out.pair, shown);
+    leaveLine();
+    await enter(out.session);
+  }
+
+  /* ครั้งแรกครั้งเดียว: เลขบนจอต้องตรงกับเลขที่ครูใส่ใน Apps Script จึงจะเข้าได้ */
+  function pairView(pair, shown) {
+    const until = new Date(Date.now() + pair.seconds * 1000).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+    const done = h('button', { class: 'btn big', onclick: () => busy(done, () => lineCheck(pair.number)) }, 'ยืนยันแล้ว เข้าห้องพักครู');
+    if (shown) toast(shown === pair.number ? 'ยังไม่ได้ยืนยันเลขนี้ใน Apps Script ค่ะ' : 'เลขเดิมหมดเวลาแล้ว ใช้เลขใหม่นี้นะคะ', true);
+    app.replaceChildren(h('section', { class: 'card center narrow' }, h('img', { class: 'mascot', src: 'assets/ui/mascot/book.png', alt: 'คุณครูถือหนังสือ' }),
+      h('h1', null, 'ยืนยันว่าเป็นคุณครู'), h('p', null, 'ทำครั้งเดียว ครั้งต่อไปกด LINE แล้วเข้าได้เลย'),
+      h('output', { class: 'pairno', 'aria-label': 'เลขยืนยัน ' + pair.number }, pair.number.slice(0, 3) + ' ' + pair.number.slice(3)),
+      h('p', { class: 'hint' }, 'ใช้ได้ถึง ' + until + ' น. ใช้เฉพาะเลขบนจอของครูเอง อย่าใช้เลขที่คนอื่นส่งมา'),
+      h('ol', { class: 'steps' }, h('li', null, 'เปิดชีต ClassBuddy ฐานข้อมูล > ส่วนขยาย > Apps Script'), h('li', null, 'การตั้งค่าโปรเจกต์ > พร็อพเพอร์ตี้ของสคริปต์ เพิ่ม ', h('b', null, 'PAIR_NUMBER'), ' เป็นเลขนี้'), h('li', null, 'กลับหน้าโค้ด เลือก ', h('b', null, 'confirmTeacherLine'), ' แล้วกดเรียกใช้')),
+      done, h('button', { class: 'btn ghost', onclick: () => { leaveLine(); loginView(); } }, 'ย้อนกลับ')));
+  }
+
+  function loginView(note) {
     const code = field('รหัสครู', { type: 'password', autocomplete: 'current-password', required: true });
-    const button = h('button', { class: 'btn big', type: 'submit' }, 'เข้าห้องพักครู');
-    app.replaceChildren(h('form', { class: 'card center narrow', onsubmit: e => {
-      e.preventDefault();
-      busy(button, async () => {
-        session = (await api('teacherLogin', { code: code.input.value })).session;
-        sessionStorage.setItem(KEY, session);
-        await refresh();
-      });
-    } }, h('img', { class: 'mascot', src: 'assets/ui/mascot/book.png', alt: 'คุณครูถือหนังสือ' }), h('h1', null, 'สวัสดีค่ะคุณครู'), code.el, button));
+    const button = h('button', { class: 'btn', type: 'submit' }, 'เข้าด้วยรหัสครู');
+    const line = h('button', { class: 'btn big', onclick: () => busy(line, lineEnter) }, 'เข้าด้วย LINE ของครู');
+    app.replaceChildren(h('section', { class: 'card center narrow' },
+      h('img', { class: 'mascot', src: 'assets/ui/mascot/book.png', alt: 'คุณครูถือหนังสือ' }), h('h1', null, 'สวัสดีค่ะคุณครู'),
+      note ? h('p', { class: 'errors', role: 'alert' }, note) : h('p', null, 'กดปุ่มเดียว ไม่ต้องพิมพ์รหัส'), line,
+      h('details', { class: 'bycode' }, h('summary', null, 'เข้าด้วย LINE ไม่ได้ ใช้รหัสครู'), h('form', { onsubmit: e => {
+        e.preventDefault();
+        busy(button, async () => enter((await api('teacherLogin', { code: code.input.value })).session));
+      } }, code.el, button))));
   }
 
   async function refresh() {
@@ -318,7 +371,13 @@
   };
 
   window.addEventListener('DOMContentLoaded', () => {
-    if (session) refresh().catch(e => { if (session) loginView(); toast(e.message, true); });
-    else loginView();
+    if (session) return refresh().catch(e => { if (session) loginView(); toast(e.message, true); });
+    // เพิ่งกลับมาจากหน้า LINE หรือเปิดอยู่ใน LINE: เข้าต่อให้เลย นอกนั้นรอครูกดปุ่มเอง
+    const back = new URLSearchParams(location.search).get('line');
+    if (back) history.replaceState(null, '', location.pathname);
+    if (back === 'fail') return loginView('ยังไม่ได้เข้าสู่ระบบ LINE กดปุ่มอีกครั้งนะคะ');
+    if (!inLine() && !back) return loginView();
+    app.replaceChildren(h('p', { class: 'loading' }, 'กำลังเข้าด้วย LINE…'));
+    initLine().then(() => window.liff.isLoggedIn() ? lineCheck() : loginView()).catch(e => { loginView(); toast(e.message, true); });
   });
 })();
